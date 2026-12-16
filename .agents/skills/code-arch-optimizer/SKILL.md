@@ -1,76 +1,76 @@
 ---
-name: code-arch-optimizer
-description: "探索代码库，识别架构摩擦点，并通过“加深浅模块”来提升可测试性，最终输出包含多种接口设计方案的详细重构建议与GitHub Issue RFC。当用户希望改进架构、寻找重构机会、合并紧耦合模块，或让代码库更易于AI导航和理解时触发。"
+name: deep-module-refactor
+description: Explore a codebase to find opportunities for architectural improvement, focusing on making the codebase more testable by deepening shallow modules. Use when user wants to improve architecture, find refactoring opportunities, consolidate tightly-coupled modules, or make a codebase more AI-navigable.
 ---
 
-# 代码库架构深度重构
+# Improve Codebase Architecture
 
-像 AI 一样探索代码库，发现架构摩擦点，挖掘可测试性改进机会，并以 GitHub Issue RFC 的形式提出模块深化重构方案。
+Explore a codebase like an AI would, surface architectural friction, discover opportunities for improving testability, and propose module-deepening refactors as GitHub issue RFCs.
 
-**深模块**（John Ousterhout 著《软件设计哲学》）指接口简洁但隐藏了大量实现细节的模块。深模块更易测试、更便于 AI 导航，并且可以在边界处测试，而无需深入内部。
+A **deep module** (John Ousterhout, "A Philosophy of Software Design") has a small interface hiding a large implementation. Deep modules are more testable, more AI-navigable, and let you test at the boundary instead of inside.
 
-## 流程
+## Process
 
-### 1. 探索代码库
+### 1. Explore the codebase
 
-使用 Agent 工具（subagent_type=Explore）自然地浏览代码库。不要机械地套用规则——以有机的方式探索，留意你遇到摩擦的地方：
+Use the Agent tool with subagent_type=Explore to navigate the codebase naturally. Do NOT follow rigid heuristics — explore organically and note where you experience friction:
 
-- 哪里理解一个概念需要在许多小文件之间来回跳转？
-- 哪些模块过于浅薄，接口几乎和实现一样复杂？
-- 哪些纯函数只是为了可测试性而被提取出来，但真正的 bug 却藏在调用方式中？
-- 哪些紧耦合的模块在它们之间的接缝处产生了集成风险？
-- 代码库中哪些部分缺少测试，或者难以测试？
+- Where does understanding one concept require bouncing between many small files?
+- Where are modules so shallow that the interface is nearly as complex as the implementation?
+- Where have pure functions been extracted just for testability, but the real bugs hide in how they're called?
+- Where do tightly-coupled modules create integration risk in the seams between them?
+- Which parts of the codebase are untested, or hard to test?
 
-你遇到的摩擦本身就是信号。
+The friction you encounter IS the signal.
 
-### 2. 展示候选项
+### 2. Present candidates
 
-以编号列表的形式展示深化机会。每个候选项需说明：
+Present a numbered list of deepening opportunities. For each candidate, show:
 
-- **聚类**：涉及哪些模块/概念
-- **耦合原因**：共享类型、调用模式、概念共同归属
-- **依赖类别**：参见 [REFERENCE.md](REFERENCE.md) 中的四种分类
-- **测试影响**：哪些现有测试将被边界测试替代
+- **Cluster**: Which modules/concepts are involved
+- **Why they're coupled**: Shared types, call patterns, co-ownership of a concept
+- **Dependency category**: See [REFERENCE.md](REFERENCE.md) for the four categories
+- **Test impact**: What existing tests would be replaced by boundary tests
 
-此时不要提出接口设计。问用户："你想深入探索哪一个？"
+Do NOT propose interfaces yet. Ask the user: "Which of these would you like to explore?"
 
-### 3. 用户选择候选项
+### 3. User picks a candidate
 
-### 4. 描述问题空间
+### 4. Frame the problem space
 
-在启动子代理之前，为用户编写所选候选项的问题空间说明：
+Before spawning sub-agents, write a user-facing explanation of the problem space for the chosen candidate:
 
-- 任何新接口需要满足的约束条件
-- 需要依赖的外部依赖
-- 一个粗略的示意代码草图，使约束条件更加具体——这不是正式方案，只是用来让约束可感知
+- The constraints any new interface would need to satisfy
+- The dependencies it would need to rely on
+- A rough illustrative code sketch to make the constraints concrete — this is not a proposal, just a way to ground the constraints
 
-向用户展示后，立即进入第 5 步。用户可以在阅读和思考问题的同时，让子代理并行工作。
+Show this to the user, then immediately proceed to Step 5. The user reads and thinks about the problem while the sub-agents work in parallel.
 
-### 5. 设计多种接口方案
+### 5. Design multiple interfaces
 
-使用 Agent 工具并行启动 3 个以上子代理。每个子代理必须为深化后的模块产出一个**截然不同**的接口方案。
+Spawn 3+ sub-agents in parallel using the Agent tool. Each must produce a **radically different** interface for the deepened module.
 
-为每个子代理提供独立的技术简报（文件路径、耦合细节、依赖类别、需要隐藏的内容）。该简报独立于第 4 步的用户说明。给每个代理设定不同的设计约束：
+Prompt each sub-agent with a separate technical brief (file paths, coupling details, dependency category, what's being hidden). This brief is independent of the user-facing explanation in Step 4. Give each agent a different design constraint:
 
-- 代理 1："最小化接口——目标是最多 1-3 个入口点"
-- 代理 2："最大化灵活性——支持多种用例和扩展"
-- 代理 3："针对最常见的调用方优化——让默认场景极简"
-- 代理 4（如适用）："围绕端口与适配器模式设计跨边界依赖"
+- Agent 1: "Minimize the interface — aim for 1-3 entry points max"
+- Agent 2: "Maximize flexibility — support many use cases and extension"
+- Agent 3: "Optimize for the most common caller — make the default case trivial"
+- Agent 4 (if applicable): "Design around the ports & adapters pattern for cross-boundary dependencies"
 
-每个子代理输出：
+Each sub-agent outputs:
 
-1. 接口签名（类型、方法、参数）
-2. 使用示例，展示调用方如何使用
-3. 内部隐藏了哪些复杂度
-4. 依赖策略（如何处理依赖——参见 [REFERENCE.md](REFERENCE.md)）
-5. 权衡取舍
+1. Interface signature (types, methods, params)
+2. Usage example showing how callers use it
+3. What complexity it hides internally
+4. Dependency strategy (how deps are handled — see [REFERENCE.md](REFERENCE.md))
+5. Trade-offs
 
-依次展示各方案，然后用文字进行对比分析。
+Present designs sequentially, then compare them in prose.
 
-对比完成后，给出你自己的推荐：你认为哪个方案最优，理由是什么。如果不同方案中的元素可以很好地组合，提出一个混合方案。要有立场——用户需要的是有力的判断，而不仅仅是一份菜单。
+After comparing, give your own recommendation: which design you think is strongest and why. If elements from different designs would combine well, propose a hybrid. Be opinionated — the user wants a strong read, not just a menu.
 
-### 6. 用户选择接口方案（或接受推荐）
+### 6. User picks an interface (or accepts recommendation)
 
-### 7. 创建 GitHub Issue
+### 7. Create GitHub issue
 
-使用 `gh issue create` 创建重构 RFC 的 GitHub Issue。使用 [REFERENCE.md](REFERENCE.md) 中的模板。不要让用户在创建前审阅——直接创建并分享链接。
+Create a refactor RFC as a GitHub issue using `gh issue create`. Use the template in [REFERENCE.md](REFERENCE.md). Do NOT ask the user to review before creating — just create it and share the URL.
