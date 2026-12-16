@@ -8,7 +8,7 @@
 2. `specs/system/system-spec-v0.1.schema.json`.
 3. `specs/system/examples/scientific-pdf.system.json`.
 
-Сейчас реализуется POC v0.1. Первый рабочий этап — **P0.1**: SystemSpec parser, plugin descriptors/registry, semantic reference validation, versioned capabilities/artifact kinds, diagnostics и resolved build hash.
+Сейчас реализуется POC v0.1. Готовы этапы **P0.1** (SystemSpec parser, plugin descriptors/registry, semantic reference validation, versioned capabilities/artifact kinds, diagnostics, resolved build hash), **P0.2** (домен и артефакты), **P0.3** (ExecutionContext, spans/events, ошибки) и **P0.4** (стандартные `IndexBuilder`/`SearchPipeline`/`QueryPipeline` в `src/rag_constructor/runtime/`, контракты в `src/rag_constructor/contracts/`).
 
 ## Архитектурные инварианты
 

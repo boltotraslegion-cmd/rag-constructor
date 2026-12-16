@@ -16,17 +16,35 @@ from rag_constructor.domain.artifacts.manifests import (
     IndexManifest,
     RunManifest,
 )
+from rag_constructor.domain.artifacts.retrieval import (
+    Answer,
+    BuiltContext,
+    GenerationResult,
+    Query,
+    RetrievalResult,
+    SearchResult,
+    built_context,
+    retrieval_result,
+)
 
 __all__ = [
+    "Answer",
     "Artifact",
     "BuildManifest",
+    "BuiltContext",
     "Evidence",
+    "GenerationResult",
     "IndexManifest",
+    "Query",
+    "RetrievalResult",
     "RunManifest",
+    "SearchResult",
+    "built_context",
     "build_artifact",
     "build_evidence",
     "chunk_artifact",
     "parsed_document_artifact",
+    "retrieval_result",
     "scientific_provenance",
     "source_document",
 ]
