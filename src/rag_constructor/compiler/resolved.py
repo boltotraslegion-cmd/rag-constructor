@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
+
+from rag_constructor.hashing import hash_canonical
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ def resolve_system_spec(spec: Mapping[str, Any]) -> ResolvedSystemSpec:
     canonical_json = json.dumps(
         normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
-    build_hash = hashlib.sha256(canonical_json.encode("utf-8")).hexdigest()
+    build_hash = hash_canonical(normalized)
     return ResolvedSystemSpec(
         spec=normalized,
         canonical_json=canonical_json,
