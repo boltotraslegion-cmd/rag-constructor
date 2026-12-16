@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from typing import Any
 
 from rag_constructor.diagnostics import Diagnostic, Severity, format_spec_path
-
-_SECRET_KEY = re.compile(r"(?:^|_)(?:api_?key|token|secret|password|passwd|credential)s?$", re.IGNORECASE)
-_ENV_REFERENCE_SUFFIX = "_env"
+from rag_constructor.secrets import is_inline_secret
 
 
 def detect_secrets(spec: Mapping[str, Any]) -> list[Diagnostic]:
@@ -27,12 +24,7 @@ def _scan(value: Any, path: list[Any]) -> list[Diagnostic]:
     if isinstance(value, Mapping):
         for key, item in value.items():
             key_path = [*path, key]
-            if (
-                isinstance(item, str)
-                and item
-                and _SECRET_KEY.search(str(key))
-                and not str(key).lower().endswith(_ENV_REFERENCE_SUFFIX)
-            ):
+            if is_inline_secret(key, item):
                 diagnostics.append(
                     Diagnostic(
                         code="SECRET_IN_SPEC",
