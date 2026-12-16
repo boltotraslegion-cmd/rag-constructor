@@ -8,10 +8,13 @@ from typing import Any
 from rag_constructor.diagnostics import Diagnostic, Severity
 from rag_constructor.plugins.descriptor import PluginDescriptor
 from rag_constructor.plugins.registry import PluginRegistry
+from rag_constructor.specification.bindings import PIPELINE_BINDINGS
+from rag_constructor.specification.index import ReferenceIndex
+from rag_constructor.specification.refs import COMPONENT, INDEX
 
 
 def check_capabilities(
-    spec: Mapping[str, Any], registry: PluginRegistry
+    spec: Mapping[str, Any], registry: PluginRegistry, index: ReferenceIndex
 ) -> list[Diagnostic]:
     known_kinds = {
         kind
@@ -26,8 +29,8 @@ def check_capabilities(
             return None
         return registry.find(entry["plugin"], entry["version"])
 
-    for index_name, index in spec["indexes"].items():
-        kind = index["artifact"]["kind"]
+    for index_name, index_entry in spec["indexes"].items():
+        kind = index_entry["artifact"]["kind"]
         if kind not in known_kinds:
             diagnostics.append(
                 Diagnostic(
@@ -41,27 +44,33 @@ def check_capabilities(
                     ),
                 )
             )
-        builder = descriptor_of(index["builder"]["component"])
+        builder_ref = index.find(COMPONENT, ("indexes", index_name, "builder"))
+        if builder_ref is None:
+            continue
+        builder = descriptor_of(builder_ref.target)
         if builder is not None and builder.produces and kind not in builder.produces:
             diagnostics.append(_incompatible(f"$.indexes.{index_name}", kind, builder))
 
-    for pipeline_name, pipeline in spec["pipelines"].items():
-        config = pipeline.get("config", {})
-        index_ref = config.get("index")
-        retriever_ref = config.get("retriever")
-        if not (
-            isinstance(index_ref, Mapping)
-            and set(index_ref) == {"index"}
-            and index_ref["index"] in spec["indexes"]
-            and isinstance(retriever_ref, Mapping)
-            and set(retriever_ref) == {"component"}
-            and retriever_ref["component"] in spec["components"]
-        ):
-            continue
-        kind = spec["indexes"][index_ref["index"]]["artifact"]["kind"]
-        retriever = descriptor_of(retriever_ref["component"])
-        if retriever is not None and retriever.consumes and kind not in retriever.consumes:
-            diagnostics.append(_incompatible(f"$.pipelines.{pipeline_name}", kind, retriever))
+    for pipeline_name in spec["pipelines"]:
+        for binding in PIPELINE_BINDINGS:
+            index_ref = index.find(
+                INDEX, ("pipelines", pipeline_name, "config", binding.index_key)
+            )
+            consumer_ref = index.find(
+                COMPONENT, ("pipelines", pipeline_name, "config", binding.consumer_key)
+            )
+            if index_ref is None or consumer_ref is None:
+                continue
+            kind = spec["indexes"][index_ref.target]["artifact"]["kind"]
+            consumer = descriptor_of(consumer_ref.target)
+            if (
+                consumer is not None
+                and consumer.consumes
+                and kind not in consumer.consumes
+            ):
+                diagnostics.append(
+                    _incompatible(f"$.pipelines.{pipeline_name}", kind, consumer)
+                )
 
     return diagnostics
 

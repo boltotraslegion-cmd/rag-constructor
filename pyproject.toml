@@ -26,6 +26,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 rag_constructor = ["py.typed"]
+"rag_constructor.specification" = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

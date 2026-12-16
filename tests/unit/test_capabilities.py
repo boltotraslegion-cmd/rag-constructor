@@ -1,33 +1,22 @@
-import json
-from pathlib import Path
-
 from rag_constructor.compiler import compile_system_spec
 from rag_constructor.plugins import PluginRegistry
-
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE_PATH = ROOT / "specs/system/examples/scientific-pdf.system.json"
-
-
-def load_example() -> dict:
-    return json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
 
 
 def by_code(result, code):
     return [d for d in result.diagnostics if d.code == code]
 
 
-def test_compatible_example_has_no_capability_diagnostics() -> None:
-    result = compile_system_spec(load_example())
+def test_compatible_example_has_no_capability_diagnostics(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     assert by_code(result, "INCOMPATIBLE_INDEX_KIND") == []
     assert by_code(result, "UNKNOWN_ARTIFACT_KIND") == []
 
 
-def test_known_index_kind_conflict_is_fatal() -> None:
-    spec = load_example()
-    spec["indexes"]["main"]["artifact"]["kind"] = "sparse-vector-index/v1"
+def test_known_index_kind_conflict_is_fatal(example_spec) -> None:
+    example_spec["indexes"]["main"]["artifact"]["kind"] = "sparse-vector-index/v1"
 
-    result = compile_system_spec(spec)
+    result = compile_system_spec(example_spec)
 
     conflicts = by_code(result, "INCOMPATIBLE_INDEX_KIND")
     paths = {d.spec_path for d in conflicts}
@@ -37,8 +26,8 @@ def test_known_index_kind_conflict_is_fatal() -> None:
     assert result.ok is False
 
 
-def test_unknown_artifact_kind_warns_but_is_allowed_in_open_mode() -> None:
-    result = compile_system_spec(load_example(), registry=PluginRegistry())
+def test_unknown_artifact_kind_warns_but_is_allowed_in_open_mode(example_spec) -> None:
+    result = compile_system_spec(example_spec, registry=PluginRegistry())
 
     findings = by_code(result, "UNKNOWN_ARTIFACT_KIND")
     assert len(findings) == 1
@@ -48,11 +37,10 @@ def test_unknown_artifact_kind_warns_but_is_allowed_in_open_mode() -> None:
     assert result.ok is True
 
 
-def test_unknown_artifact_kind_is_not_forbidden_in_strict_mode() -> None:
-    spec = load_example()
-    spec["validation"]["mode"] = "strict"
+def test_unknown_artifact_kind_is_not_forbidden_in_strict_mode(example_spec) -> None:
+    example_spec["validation"]["mode"] = "strict"
 
-    result = compile_system_spec(spec, registry=PluginRegistry())
+    result = compile_system_spec(example_spec, registry=PluginRegistry())
 
     findings = by_code(result, "UNKNOWN_ARTIFACT_KIND")
     assert len(findings) == 1

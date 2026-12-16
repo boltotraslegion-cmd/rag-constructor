@@ -1,14 +1,4 @@
-import json
-from pathlib import Path
-
 from rag_constructor.compiler import compile_system_spec
-
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE_PATH = ROOT / "specs/system/examples/scientific-pdf.system.json"
-
-
-def load_example() -> dict:
-    return json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
 
 
 def with_unknown_component(spec: dict, mode: str) -> dict:
@@ -25,8 +15,8 @@ def by_code(result, code):
     return [d for d in result.diagnostics if d.code == code]
 
 
-def test_unknown_plugin_is_a_warning_in_open_mode() -> None:
-    result = compile_system_spec(with_unknown_component(load_example(), "open"))
+def test_unknown_plugin_is_a_warning_in_open_mode(example_spec) -> None:
+    result = compile_system_spec(with_unknown_component(example_spec, "open"))
 
     findings = by_code(result, "UNKNOWN_PLUGIN")
     assert len(findings) == 1
@@ -36,8 +26,8 @@ def test_unknown_plugin_is_a_warning_in_open_mode() -> None:
     assert result.ok is True
 
 
-def test_unknown_plugin_is_an_error_in_strict_mode() -> None:
-    result = compile_system_spec(with_unknown_component(load_example(), "strict"))
+def test_unknown_plugin_is_an_error_in_strict_mode(example_spec) -> None:
+    result = compile_system_spec(with_unknown_component(example_spec, "strict"))
 
     findings = by_code(result, "UNKNOWN_PLUGIN")
     assert len(findings) == 1
@@ -45,11 +35,10 @@ def test_unknown_plugin_is_an_error_in_strict_mode() -> None:
     assert result.ok is False
 
 
-def test_known_name_with_unknown_version_is_reported_separately() -> None:
-    spec = load_example()
-    spec["components"]["embedder"]["version"] = "9.9.9"
+def test_known_name_with_unknown_version_is_reported_separately(example_spec) -> None:
+    example_spec["components"]["embedder"]["version"] = "9.9.9"
 
-    result = compile_system_spec(spec)
+    result = compile_system_spec(example_spec)
 
     findings = by_code(result, "UNKNOWN_PLUGIN_VERSION")
     assert len(findings) == 1
@@ -58,20 +47,19 @@ def test_known_name_with_unknown_version_is_reported_separately() -> None:
     assert "9.9.9" in findings[0].message
 
 
-def test_unknown_version_is_an_error_in_strict_mode() -> None:
-    spec = load_example()
-    spec["validation"]["mode"] = "strict"
-    spec["components"]["embedder"]["version"] = "9.9.9"
+def test_unknown_version_is_an_error_in_strict_mode(example_spec) -> None:
+    example_spec["validation"]["mode"] = "strict"
+    example_spec["components"]["embedder"]["version"] = "9.9.9"
 
-    result = compile_system_spec(spec)
+    result = compile_system_spec(example_spec)
 
     findings = by_code(result, "UNKNOWN_PLUGIN_VERSION")
     assert findings[0].severity == "error"
     assert result.ok is False
 
 
-def test_registered_plugins_produce_no_unknown_diagnostics() -> None:
-    result = compile_system_spec(load_example())
+def test_registered_plugins_produce_no_unknown_diagnostics(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     assert by_code(result, "UNKNOWN_PLUGIN") == []
     assert by_code(result, "UNKNOWN_PLUGIN_VERSION") == []

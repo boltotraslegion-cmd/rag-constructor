@@ -1,9 +1,9 @@
-import json
 from pathlib import Path
 
 import pytest
 
 from rag_constructor.compiler import compile_system_spec
+from rag_constructor.specification import load_system_spec
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures/specs"
 VALID_DIR = FIXTURES / "valid"
@@ -19,15 +19,11 @@ EXPECTED_INVALID_CODES = {
 }
 
 
-def load(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 @pytest.mark.parametrize(
     "fixture", sorted(VALID_DIR.glob("*.json")), ids=lambda p: p.name
 )
 def test_valid_fixtures_compile_cleanly(fixture: Path) -> None:
-    result = compile_system_spec(load(fixture))
+    result = compile_system_spec(load_system_spec(fixture))
 
     errors = [d for d in result.diagnostics if d.severity == "error"]
     assert errors == []
@@ -39,7 +35,7 @@ def test_valid_fixtures_compile_cleanly(fixture: Path) -> None:
     "fixture", sorted(INVALID_DIR.glob("*.json")), ids=lambda p: p.name
 )
 def test_invalid_fixtures_fail_with_expected_code(fixture: Path) -> None:
-    result = compile_system_spec(load(fixture))
+    result = compile_system_spec(load_system_spec(fixture))
 
     expected_code = EXPECTED_INVALID_CODES[fixture.name]
     matching = [d for d in result.diagnostics if d.code == expected_code]

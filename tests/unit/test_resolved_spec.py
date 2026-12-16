@@ -1,18 +1,10 @@
 import json
-from pathlib import Path
 
 from rag_constructor.compiler import compile_system_spec
 
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE_PATH = ROOT / "specs/system/examples/scientific-pdf.system.json"
 
-
-def load_example() -> dict:
-    return json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
-
-
-def test_valid_spec_resolves_with_sha256_build_hash() -> None:
-    result = compile_system_spec(load_example())
+def test_valid_spec_resolves_with_sha256_build_hash(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     assert result.ok is True
     assert result.resolved is not None
@@ -20,27 +12,26 @@ def test_valid_spec_resolves_with_sha256_build_hash() -> None:
     int(result.resolved.build_hash, 16)
 
 
-def test_build_hash_is_reproducible() -> None:
-    first = compile_system_spec(load_example())
-    second = compile_system_spec(load_example())
+def test_build_hash_is_reproducible(example_spec_factory) -> None:
+    first = compile_system_spec(example_spec_factory())
+    second = compile_system_spec(example_spec_factory())
 
     assert first.resolved.build_hash == second.resolved.build_hash
 
 
-def test_build_hash_does_not_depend_on_key_order() -> None:
-    spec = load_example()
-    reordered = json.loads(json.dumps(spec))
-    reordered["components"] = dict(reversed(list(spec["components"].items())))
-    reordered["pipelines"] = dict(reversed(list(spec["pipelines"].items())))
+def test_build_hash_does_not_depend_on_key_order(example_spec) -> None:
+    reordered = json.loads(json.dumps(example_spec))
+    reordered["components"] = dict(reversed(list(example_spec["components"].items())))
+    reordered["pipelines"] = dict(reversed(list(example_spec["pipelines"].items())))
 
     result = compile_system_spec(reordered)
 
-    assert result.resolved.build_hash == compile_system_spec(spec).resolved.build_hash
+    assert result.resolved.build_hash == compile_system_spec(example_spec).resolved.build_hash
 
 
-def test_semantic_change_changes_build_hash() -> None:
-    baseline = compile_system_spec(load_example())
-    changed = load_example()
+def test_semantic_change_changes_build_hash(example_spec_factory) -> None:
+    baseline = compile_system_spec(example_spec_factory())
+    changed = example_spec_factory()
     changed["components"]["query_retriever"]["config"]["top_k"] = 99
 
     result = compile_system_spec(changed)
@@ -81,8 +72,8 @@ def test_omitted_optional_defaults_hash_the_same_as_explicit_ones() -> None:
     assert omitted.resolved.build_hash == explicit_result.resolved.build_hash
 
 
-def test_canonical_json_roundtrips_to_identical_hash() -> None:
-    result = compile_system_spec(load_example())
+def test_canonical_json_roundtrips_to_identical_hash(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     reparsed = json.loads(result.resolved.canonical_json)
     recompiled = compile_system_spec(reparsed)
@@ -90,8 +81,8 @@ def test_canonical_json_roundtrips_to_identical_hash() -> None:
     assert recompiled.resolved.build_hash == result.resolved.build_hash
 
 
-def test_plugin_lock_is_sorted_and_covers_components_and_pipelines() -> None:
-    result = compile_system_spec(load_example())
+def test_plugin_lock_is_sorted_and_covers_components_and_pipelines(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     lock = result.resolved.plugin_lock
     assert lock == tuple(sorted(lock))

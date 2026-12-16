@@ -1,28 +1,17 @@
-import json
-from pathlib import Path
-
 from rag_constructor.compiler import compile_system_spec
 
-ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE_PATH = ROOT / "specs/system/examples/scientific-pdf.system.json"
 
-
-def load_example() -> dict:
-    return json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
-
-
-def test_valid_example_passes_schema_validation() -> None:
-    result = compile_system_spec(load_example())
+def test_valid_example_passes_schema_validation(example_spec) -> None:
+    result = compile_system_spec(example_spec)
 
     schema_errors = [d for d in result.diagnostics if d.code == "SCHEMA_VIOLATION"]
     assert schema_errors == []
 
 
-def test_missing_required_section_is_reported_with_path() -> None:
-    spec = load_example()
-    del spec["pipelines"]
+def test_missing_required_section_is_reported_with_path(example_spec) -> None:
+    del example_spec["pipelines"]
 
-    result = compile_system_spec(spec)
+    result = compile_system_spec(example_spec)
 
     violations = [d for d in result.diagnostics if d.code == "SCHEMA_VIOLATION"]
     assert len(violations) == 1
@@ -33,11 +22,10 @@ def test_missing_required_section_is_reported_with_path() -> None:
     assert result.resolved is None
 
 
-def test_wrong_field_type_is_reported_at_field_path() -> None:
-    spec = load_example()
-    spec["validation"]["mode"] = "permissive"
+def test_wrong_field_type_is_reported_at_field_path(example_spec) -> None:
+    example_spec["validation"]["mode"] = "permissive"
 
-    result = compile_system_spec(spec)
+    result = compile_system_spec(example_spec)
 
     violations = [d for d in result.diagnostics if d.code == "SCHEMA_VIOLATION"]
     assert len(violations) == 1

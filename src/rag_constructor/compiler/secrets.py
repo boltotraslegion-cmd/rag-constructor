@@ -7,15 +7,13 @@ from typing import Any
 
 from rag_constructor.diagnostics import Diagnostic, Severity, format_spec_path
 from rag_constructor.secrets import is_inline_secret
+from rag_constructor.specification.refs import iter_named_configs
 
 
 def detect_secrets(spec: Mapping[str, Any]) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
-    for section in ("components", "pipelines"):
-        for name, entry in spec[section].items():
-            diagnostics.extend(
-                _scan(entry.get("config", {}), [section, name, "config"])
-            )
+    for named in iter_named_configs(spec):
+        diagnostics.extend(_scan(named.config, list(named.path)))
     return diagnostics
 
 
