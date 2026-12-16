@@ -1,0 +1,227 @@
+{
+  "spec_version": "0.1",
+  "product": {
+    "name": "scientific-pdf-rag",
+    "version": "0.1.0",
+    "description": "Search and grounded question answering over born-digital scientific PDFs"
+  },
+  "validation": {
+    "mode": "open"
+  },
+  "components": {
+    "pdf_source": {
+      "plugin": "filesystem-pdf-source",
+      "version": "0.1.0",
+      "config": {
+        "root": "./corpus",
+        "include": [
+          "**/*.pdf"
+        ],
+        "recursive": true
+      }
+    },
+    "pdf_parser": {
+      "plugin": "docling-pdf-parser",
+      "version": "0.1.0",
+      "config": {
+        "ocr": false,
+        "extract_tables": false,
+        "preserve_provenance": true,
+        "cache_parsed_documents": true
+      }
+    },
+    "article_normalizer": {
+      "plugin": "scientific-article-normalizer",
+      "version": "0.1.0",
+      "config": {
+        "exclude_bibliography": true,
+        "keep_captions": true,
+        "main_text_only": true
+      }
+    },
+    "section_chunker": {
+      "plugin": "scientific-section-chunker",
+      "version": "0.1.0",
+      "config": {
+        "max_tokens": 900,
+        "overlap_tokens": 80,
+        "include_section_path": true,
+        "keep_page_provenance": true
+      }
+    },
+    "embedder": {
+      "plugin": "ollama-embedding",
+      "version": "0.1.0",
+      "config": {
+        "base_url": "http://127.0.0.1:11434",
+        "model": "qwen3-embedding:4b",
+        "batch_size": 8
+      }
+    },
+    "vector_backend": {
+      "plugin": "qdrant-local-backend",
+      "version": "0.1.0",
+      "config": {
+        "path": "./artifacts/qdrant",
+        "distance": "cosine"
+      }
+    },
+    "main_index_builder": {
+      "plugin": "standard-index-builder",
+      "version": "0.1.0",
+      "config": {
+        "source": {
+          "component": "pdf_source"
+        },
+        "parser": {
+          "component": "pdf_parser"
+        },
+        "normalizer": {
+          "component": "article_normalizer"
+        },
+        "chunker": {
+          "component": "section_chunker"
+        },
+        "representation": {
+          "component": "embedder"
+        },
+        "backend": {
+          "component": "vector_backend"
+        }
+      }
+    },
+    "search_retriever": {
+      "plugin": "dense-vector-retriever",
+      "version": "0.1.0",
+      "config": {
+        "top_k": 25,
+        "query_representation": {
+          "component": "embedder"
+        }
+      }
+    },
+    "query_retriever": {
+      "plugin": "dense-vector-retriever",
+      "version": "0.1.0",
+      "config": {
+        "top_k": 12,
+        "query_representation": {
+          "component": "embedder"
+        }
+      }
+    },
+    "search_reranker": {
+      "plugin": "bge-cross-encoder-reranker",
+      "version": "0.1.0",
+      "config": {
+        "model": "BAAI/bge-reranker-v2-m3",
+        "top_n": 20
+      }
+    },
+    "query_reranker": {
+      "plugin": "bge-cross-encoder-reranker",
+      "version": "0.1.0",
+      "config": {
+        "model": "BAAI/bge-reranker-v2-m3",
+        "top_n": 8
+      }
+    },
+    "search_presenter": {
+      "plugin": "document-grouped-search-presenter",
+      "version": "0.1.0",
+      "config": {
+        "max_documents": 10,
+        "max_chunks_per_document": 2
+      }
+    },
+    "evidence_context": {
+      "plugin": "scientific-evidence-context-builder",
+      "version": "0.1.0",
+      "config": {
+        "max_context_tokens": 6000,
+        "citation_style": "evidence-ids",
+        "include_section_path": true,
+        "include_page_numbers": true
+      }
+    },
+    "kimi_generator": {
+      "plugin": "kimi-chat-generator",
+      "version": "0.1.0",
+      "config": {
+        "model": "kimi-k2.6",
+        "api_key_env": "KIMI_API_KEY"
+      }
+    }
+  },
+  "indexes": {
+    "main": {
+      "builder": {
+        "component": "main_index_builder"
+      },
+      "artifact": {
+        "kind": "dense-vector-index/v1",
+        "params": {}
+      }
+    }
+  },
+  "pipelines": {
+    "search": {
+      "plugin": "standard-search-pipeline",
+      "version": "0.1.0",
+      "config": {
+        "index": {
+          "index": "main"
+        },
+        "retriever": {
+          "component": "search_retriever"
+        },
+        "reranker": {
+          "component": "search_reranker"
+        },
+        "presenter": {
+          "component": "search_presenter"
+        }
+      }
+    },
+    "query": {
+      "plugin": "standard-query-pipeline",
+      "version": "0.1.0",
+      "config": {
+        "index": {
+          "index": "main"
+        },
+        "retriever": {
+          "component": "query_retriever"
+        },
+        "reranker": {
+          "component": "query_reranker"
+        },
+        "context_builder": {
+          "component": "evidence_context"
+        },
+        "generator": {
+          "component": "kimi_generator"
+        }
+      }
+    }
+  },
+  "release": {
+    "required_suites": [
+      "scientific-contract-v1",
+      "scientific-manual-25-v1"
+    ]
+  },
+  "metadata": {
+    "corpus_languages": [
+      "ru",
+      "en"
+    ],
+    "document_types": [
+      "mathematics",
+      "chemistry",
+      "physics",
+      "computer-science"
+    ],
+    "pdf_mode": "born-digital-text"
+  }
+}

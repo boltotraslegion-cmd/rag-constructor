@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# User documents and generated artifacts
+corpus/*
+!corpus/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+builds/*
+!builds/.gitkeep
+
+# External or generated dataset payloads
+datasets/external/*
+!datasets/external/.gitkeep
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

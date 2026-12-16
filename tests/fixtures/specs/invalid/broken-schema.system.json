@@ -1,0 +1,26 @@
+{
+  "spec_version": "0.1",
+  "product": {
+    "name": "broken-schema",
+    "version": "0.1.0"
+  },
+  "validation": {
+    "mode": "open"
+  },
+  "components": {
+    "builder": {
+      "plugin": "standard-index-builder",
+      "version": "0.1.0"
+    }
+  },
+  "indexes": {
+    "main": {
+      "builder": {
+        "component": "builder"
+      },
+      "artifact": {
+        "kind": "dense-vector-index/v1"
+      }
+    }
+  }
+}
