@@ -120,3 +120,19 @@ def test_chunk_ids_and_fingerprint_are_reproducible() -> None:
 
     assert first == second
     assert [c["payload"]["chunk_id"] for c in first][0].startswith(document.artifact_id)
+
+
+def test_source_span_carries_source_pdf_from_document_metadata() -> None:
+    document = normalized_document(
+        parsed_artifact_id="parsed-1",
+        source_artifact_id="src-1",
+        normalizer=NORMALIZER_IDENTITY,
+        sections=[{"path": ["Body"], "blocks": [paragraph("one two", 1)]}],
+        metadata={"source_pdf": "corpus/paper.pdf"},
+    )
+
+    (chunk,) = list(
+        ScientificSectionChunker(max_tokens=100).chunk(document, make_ctx())
+    )
+
+    assert chunk.payload["source_span"]["source_pdf"] == "corpus/paper.pdf"

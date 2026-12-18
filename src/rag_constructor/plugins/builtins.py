@@ -51,6 +51,32 @@ BUILTIN_DESCRIPTORS: tuple[PluginDescriptor, ...] = (
         consumes=("dense-representation/v1",),
     ),
     PluginDescriptor(
+        name="chroma-persistent-backend",
+        version="0.1.0",
+        contract="index_writer",
+        produces=("dense-vector-index/v1",),
+        consumes=("dense-representation/v1",),
+    ),
+    PluginDescriptor(
+        name="deterministic-overlap-reranker",
+        version="0.1.0",
+        contract="reranker",
+        consumes=("text-chunk/v1",),
+    ),
+    PluginDescriptor(
+        name="fake-embedder",
+        version="0.1.0",
+        contract="representation_builder",
+        produces=("dense-representation/v1",),
+        consumes=("chunk/v1",),
+    ),
+    PluginDescriptor(
+        name="fake-generator",
+        version="0.1.0",
+        contract="generator",
+        produces=("generation-result/v1",),
+    ),
+    PluginDescriptor(
         name="standard-index-builder",
         version="0.1.0",
         contract="index_builder",

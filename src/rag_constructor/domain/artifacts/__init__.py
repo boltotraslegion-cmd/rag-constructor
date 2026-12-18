@@ -17,6 +17,10 @@ from rag_constructor.domain.artifacts.manifests import (
     IndexManifest,
     RunManifest,
 )
+from rag_constructor.domain.artifacts.representations import (
+    index_artifact,
+    representation_artifact,
+)
 from rag_constructor.domain.artifacts.retrieval import (
     Answer,
     BuiltContext,
@@ -44,8 +48,10 @@ __all__ = [
     "build_artifact",
     "build_evidence",
     "chunk_artifact",
+    "index_artifact",
     "normalized_document",
     "parsed_document_artifact",
+    "representation_artifact",
     "retrieval_result",
     "scientific_provenance",
     "source_document",

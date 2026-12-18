@@ -68,12 +68,17 @@ class ScientificArticleNormalizer:
         else:
             excluded = []
 
+        metadata = dict(parsed.payload["content"].get("metadata", {}))
+        source_pdf = parsed.payload.get("provenance", {}).get("source_pdf")
+        if source_pdf and "source_pdf" not in metadata:
+            metadata["source_pdf"] = source_pdf
+
         return normalized_document(
             parsed_artifact_id=parsed.artifact_id,
             source_artifact_id=parsed.payload["source_artifact_id"],
             normalizer={"plugin": PLUGIN, "version": VERSION, "params": self._params},
             sections=sections,
-            metadata=parsed.payload["content"].get("metadata", {}),
+            metadata=metadata,
             excluded=excluded,
         )
 

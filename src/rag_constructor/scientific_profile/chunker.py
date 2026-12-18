@@ -52,6 +52,7 @@ class ScientificSectionChunker:
 
     def chunk(self, document: Artifact, ctx: ExecutionContext) -> Iterable[Artifact]:
         document_id = document.artifact_id
+        source_pdf = document.payload.get("metadata", {}).get("source_pdf")
         position = 0
         for section in document.payload["sections"]:
             words = self._section_words(section)
@@ -68,17 +69,20 @@ class ScientificSectionChunker:
                 else:
                     page_range = [1, 1]
                 section_path = section["path"] if self._include_section_path else []
+                source_span: dict[str, Any] = {
+                    "section_path": list(section["path"]),
+                    "word_start": start,
+                    "word_end": end,
+                }
+                if source_pdf:
+                    source_span["source_pdf"] = source_pdf
                 yield chunk_artifact(
                     document_id=document_id,
                     chunk_id=f"{document_id}:{position}",
                     content=" ".join(word for word, _ in window),
                     section_path=list(section_path),
                     page_range=page_range,
-                    source_span={
-                        "section_path": list(section["path"]),
-                        "word_start": start,
-                        "word_end": end,
-                    },
+                    source_span=source_span,
                     chunker_fingerprint=self._fingerprint,
                 )
                 position += 1

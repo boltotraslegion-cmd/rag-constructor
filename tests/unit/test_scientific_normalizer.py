@@ -120,3 +120,13 @@ def test_non_main_text_blocks_are_dropped_in_main_text_only_mode() -> None:
     assert normalized.payload["sections"][0]["blocks"] == [
         {"kind": "paragraph", "text": "Entropy increased.", "page": 3}
     ]
+
+
+def test_source_pdf_is_propagated_into_metadata() -> None:
+    parsed = make_parsed(
+        [{"kind": "paragraph", "text": "Body.", "page": 1}]
+    )
+
+    normalized = ScientificArticleNormalizer().normalize(parsed, make_ctx())
+
+    assert normalized.payload["metadata"]["source_pdf"] == "corpus/paper.pdf"
