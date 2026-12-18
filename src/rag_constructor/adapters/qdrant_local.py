@@ -113,12 +113,18 @@ class _QdrantStore:
         )
 
     def upsert(self, name: str, points: list[dict[str, Any]]) -> None:
+        import uuid
+
         from qdrant_client.models import PointStruct
 
         self._client.upsert(
             collection_name=name,
             points=[
-                PointStruct(id=point["id"], vector=point["vector"], payload=point["payload"])
+                PointStruct(
+                    id=str(uuid.uuid5(uuid.NAMESPACE_URL, point["id"])),
+                    vector=point["vector"],
+                    payload=point["payload"],
+                )
                 for point in points
             ],
         )
@@ -128,6 +134,10 @@ class _QdrantStore:
             collection_name=name, query=vector, limit=top_k, with_payload=True
         )
         return [
-            {"id": str(point.id), "score": float(point.score), "payload": point.payload or {}}
+            {
+                "id": (point.payload or {}).get("chunk_id", str(point.id)),
+                "score": float(point.score),
+                "payload": point.payload or {},
+            }
             for point in response.points
         ]

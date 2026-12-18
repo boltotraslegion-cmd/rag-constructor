@@ -4,6 +4,8 @@ Unit tests inject an in-memory store through client_factory; the real
 qdrant-client package is imported lazily and covered by integration tests.
 """
 
+import sys
+
 import pytest
 
 from rag_constructor.adapters.fakes import FakeEmbedder
@@ -68,7 +70,8 @@ def test_index_artifact_references_the_representation(tmp_path) -> None:
     assert index.payload["embedding_fingerprint"] == representation.payload["model_config_hash"]
 
 
-def test_missing_qdrant_client_is_structured_resource_unavailable(tmp_path) -> None:
+def test_missing_qdrant_client_is_structured_resource_unavailable(tmp_path, monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, "qdrant_client", None)
     backend = QdrantLocalBackend(path=str(tmp_path), index_id="main")
 
     with pytest.raises(ResourceUnavailable) as excinfo:
