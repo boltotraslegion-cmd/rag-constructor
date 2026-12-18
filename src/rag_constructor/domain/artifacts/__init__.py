@@ -3,6 +3,7 @@
 from rag_constructor.domain.artifacts.base import Artifact, build_artifact
 from rag_constructor.domain.artifacts.documents import (
     chunk_artifact,
+    normalized_document,
     parsed_document_artifact,
     source_document,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "build_artifact",
     "build_evidence",
     "chunk_artifact",
+    "normalized_document",
     "parsed_document_artifact",
     "retrieval_result",
     "scientific_provenance",

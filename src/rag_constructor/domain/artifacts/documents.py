@@ -58,6 +58,34 @@ def parsed_document_artifact(
     )
 
 
+def normalized_document(
+    parsed_artifact_id: str,
+    source_artifact_id: str,
+    normalizer: dict[str, Any],
+    sections: list[dict[str, Any]],
+    metadata: dict[str, Any] | None = None,
+    excluded: list[dict[str, Any]] | None = None,
+    created_at: str | None = None,
+) -> Artifact:
+    missing = {"plugin", "version", "params"} - set(normalizer)
+    if missing:
+        msg = f"normalizer identity misses required keys: {sorted(missing)}."
+        raise ValueError(msg)
+    return build_artifact(
+        kind="normalized-document/v1",
+        schema_version=SCHEMA_VERSION,
+        payload={
+            "parsed_artifact_id": parsed_artifact_id,
+            "source_artifact_id": source_artifact_id,
+            "normalizer": normalizer,
+            "sections": sections,
+            "metadata": metadata or {},
+            "excluded": excluded or [],
+        },
+        created_at=created_at,
+    )
+
+
 def chunk_artifact(
     document_id: str,
     chunk_id: str,
