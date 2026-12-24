@@ -1,12 +1,72 @@
 {
   "dataset_id": "scientific-manual-25",
-  "dataset_version": "1.0.0",
+  "dataset_version": "1.1.0",
   "source": "manual",
   "license": "internal",
-  "documents": [],
+  "documents": [
+    {
+      "document_id": "algorithms.pdf",
+      "file": "algorithms.pdf",
+      "sha256": "2e74fe7bf924dfbea3fae0ba185395d8050c002ac3716a67da904103c399f8e5"
+    },
+    {
+      "document_id": "classical-mechanics.pdf",
+      "file": "classical-mechanics.pdf",
+      "sha256": "5d5d4da0341ea2f8e933e23f0d320c3cdaff75f880677e3519737eae0c32063c"
+    },
+    {
+      "document_id": "linear-algebra.pdf",
+      "file": "linear-algebra.pdf",
+      "sha256": "b35d4ff703a74a7ea79d587e5b607342cb2012f5203afd045b0a2a221d86117d"
+    },
+    {
+      "document_id": "machine-learning.pdf",
+      "file": "machine-learning.pdf",
+      "sha256": "95ae7a1998fca213264ba2343f5fed36e93f5dcacd608777fb0c1d6369b7e0f6"
+    },
+    {
+      "document_id": "operating-systems.pdf",
+      "file": "operating-systems.pdf",
+      "sha256": "68013b33b661fb2124c7f5c2ac3d84d613b3b10ccd7a8e9d10b00f55733a1be3"
+    },
+    {
+      "document_id": "organic-chemistry.pdf",
+      "file": "organic-chemistry.pdf",
+      "sha256": "60175929e4d7d9df102ececf66eb8dc6eff1148e5b7bbcd4fbc2f093ec27015d"
+    },
+    {
+      "document_id": "physical-chemistry.pdf",
+      "file": "physical-chemistry.pdf",
+      "sha256": "54270fe76c13b5a7d61a50e0d7ebdccf9c961c93d0bd6fec6f6fb788fe5a1fb1"
+    },
+    {
+      "document_id": "quantum-mechanics.pdf",
+      "file": "quantum-mechanics.pdf",
+      "sha256": "ee2e059111d47670299b8cf5859f0c678e4c944c2d088463592119fc99020c2b"
+    },
+    {
+      "document_id": "real-analysis.pdf",
+      "file": "real-analysis.pdf",
+      "sha256": "d0a38240815a1f678ad210b375182db36a62b819466142af1f0bf4d6433f978f"
+    },
+    {
+      "document_id": "thermodynamics.pdf",
+      "file": "thermodynamics.pdf",
+      "sha256": "3f7b5c123e4326ad862b3dc6e6b898ec73ba63eb5fa1d3b13dd2f0da200f8ec8"
+    }
+  ],
   "rubric": {
-    "scale": [0, 1, 2],
-    "dimensions": ["groundedness", "answer_relevance", "evidence_use", "abstention"]
+    "scale": [
+      0,
+      1,
+      2
+    ],
+    "dimensions": [
+      "groundedness",
+      "answer_relevance",
+      "evidence_use",
+      "abstention"
+    ]
   },
-  "notes": "Document sha256 hashes are filled when the local corpus/ is populated; PDFs are not committed to git. Gold anchors bind to document file names and PDF pages, never to chunk IDs."
+  "notes": "Gold anchors verified against the local arXiv corpus (quotes and pages checked). PDFs are not committed to git."
 }
