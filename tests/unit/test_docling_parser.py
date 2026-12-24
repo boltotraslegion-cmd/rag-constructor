@@ -64,7 +64,11 @@ class FakeConverter:
         return FakeResult(FakeDocument(self._items))
 
 
-def test_missing_docling_is_structured_resource_unavailable() -> None:
+def test_missing_docling_is_structured_resource_unavailable(monkeypatch) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.modules, "docling", None)
+    monkeypatch.setitem(sys.modules, "docling.document_converter", None)
     parser = DoclingPdfParser()
 
     with pytest.raises(ResourceUnavailable) as excinfo:
