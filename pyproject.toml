@@ -17,6 +17,9 @@ dev = [
   "pytest-cov>=5,<8",
 ]
 
+[project.scripts]
+rag = "rag_constructor.cli:main"
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 include-package-data = true
