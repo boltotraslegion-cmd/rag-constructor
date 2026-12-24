@@ -1,0 +1,202 @@
+{
+  "kind": "evaluation-dataset/v1",
+  "dataset_id": "scientific-manual-25",
+  "dataset_version": "1.0.0",
+  "questions": [
+    {
+      "question_id": "q01",
+      "text": "Как формулируется второе начало термодинамики для изолированной системы?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "thermodynamics.pdf", "page": 1, "quote": "entropy"}
+      ]
+    },
+    {
+      "question_id": "q02",
+      "text": "Что такое энтропия по Больцману и каков смысл постоянной k?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "thermodynamics.pdf", "page": 2}
+      ]
+    },
+    {
+      "question_id": "q03",
+      "text": "Какое уравнение описывает гармонический осциллятор в классической механике?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "classical-mechanics.pdf", "page": 3}
+      ]
+    },
+    {
+      "question_id": "q04",
+      "text": "Сформулируйте законы сохранения импульса и энергии для замкнутой системы.",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "classical-mechanics.pdf", "page": 5}
+      ]
+    },
+    {
+      "question_id": "q05",
+      "text": "Что утверждает теорема о неопределённости Гейзенберга?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "quantum-mechanics.pdf", "page": 2}
+      ]
+    },
+    {
+      "question_id": "q06",
+      "text": "Какое уравнение Шрёдингера описывает стационарные состояния?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "quantum-mechanics.pdf", "page": 4}
+      ]
+    },
+    {
+      "question_id": "q07",
+      "text": "Что такое предел последовательности по Коши?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "real-analysis.pdf", "page": 2}
+      ]
+    },
+    {
+      "question_id": "q08",
+      "text": "Сформулируйте теорему о промежуточном значении для непрерывной функции.",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "real-analysis.pdf", "page": 6}
+      ]
+    },
+    {
+      "question_id": "q09",
+      "text": "Как определяется ранг матрицы и как он связан с размерностью образа?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "linear-algebra.pdf", "page": 3}
+      ]
+    },
+    {
+      "question_id": "q10",
+      "text": "Что такое собственные значения и собственные векторы оператора?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "linear-algebra.pdf", "page": 7}
+      ]
+    },
+    {
+      "question_id": "q11",
+      "text": "Чем отличается реакция SN1 от SN2 в органической химии?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "organic-chemistry.pdf", "page": 8}
+      ]
+    },
+    {
+      "question_id": "q12",
+      "text": "Что такое правило Марковникова?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "organic-chemistry.pdf", "page": 4}
+      ]
+    },
+    {
+      "question_id": "q13",
+      "text": "Как уравнение Гиббса связывает энтальпию, энтропию и свободную энергию?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "physical-chemistry.pdf", "page": 2}
+      ]
+    },
+    {
+      "question_id": "q14",
+      "text": "Что описывает уравнение Аррениуса для скорости реакции?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "physical-chemistry.pdf", "page": 5}
+      ]
+    },
+    {
+      "question_id": "q15",
+      "text": "Какова асимптотическая сложность сортировки слиянием и почему?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "algorithms.pdf", "page": 3}
+      ]
+    },
+    {
+      "question_id": "q16",
+      "text": "Что такое задача коммивояжёра и к какому классу сложности она относится?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "algorithms.pdf", "page": 12}
+      ]
+    },
+    {
+      "question_id": "q17",
+      "text": "Чем процесс отличается от потока в операционной системе?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "operating-systems.pdf", "page": 4}
+      ]
+    },
+    {
+      "question_id": "q18",
+      "text": "Что такое взаимная блокировка (deadlock) и каковы условия её возникновения?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "operating-systems.pdf", "page": 9}
+      ]
+    },
+    {
+      "question_id": "q19",
+      "text": "Что такое переобучение модели машинного обучения и как его обнаружить?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "machine-learning.pdf", "page": 6}
+      ]
+    },
+    {
+      "question_id": "q20",
+      "text": "Как работает градиентный спуск при обучении нейронной сети?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "machine-learning.pdf", "page": 10}
+      ]
+    },
+    {
+      "question_id": "q21",
+      "text": "Какова масса электрона в граммах с точностью до десяти знаков?",
+      "answerable": false,
+      "gold_anchors": []
+    },
+    {
+      "question_id": "q22",
+      "text": "Какой рецепт борща считается классическим?",
+      "answerable": false,
+      "gold_anchors": []
+    },
+    {
+      "question_id": "q23",
+      "text": "Кто доказал Великую теорему Ферма и в каком году была опубликована корректная версия доказательства?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "real-analysis.pdf", "page": 15}
+      ]
+    },
+    {
+      "question_id": "q24",
+      "text": "Какие условия должны выполняться одновременно, чтобы возникли deadlock и потеря энергии в замкнутой термодинамической системе?",
+      "answerable": true,
+      "gold_anchors": [
+        {"document_id": "operating-systems.pdf", "page": 9},
+        {"document_id": "thermodynamics.pdf", "page": 1}
+      ]
+    },
+    {
+      "question_id": "q25",
+      "text": "Сколько страниц в первом издании «Математических начал натуральной философии» Ньютона?",
+      "answerable": false,
+      "gold_anchors": []
+    }
+  ]
+}

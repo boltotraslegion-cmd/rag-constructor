@@ -35,7 +35,7 @@ def test_inspect_requires_a_build_directory(tmp_path, capsys) -> None:
     assert "BUILD_DIR_INVALID" in capsys.readouterr().out
 
 
-def test_eval_verify_release_report_p08_boundary(tmp_path, capsys) -> None:
+def test_eval_verify_release_require_a_build_directory(tmp_path, capsys) -> None:
     build_dir = str(tmp_path)
 
     assert (
@@ -55,5 +55,4 @@ def test_eval_verify_release_report_p08_boundary(tmp_path, capsys) -> None:
     assert main(["verify", build_dir, "--suite", "scientific-contract-v1"]) == 2
     assert main(["release", build_dir, "--evidence", "evidence-set"]) == 2
     out = capsys.readouterr().out
-    assert out.count("EVAL_NOT_AVAILABLE") == 3
-    assert "P0.8" in out
+    assert out.count("BUILD_DIR_INVALID") == 3

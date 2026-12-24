@@ -1,0 +1,12 @@
+{
+  "dataset_id": "scientific-manual-25",
+  "dataset_version": "1.0.0",
+  "source": "manual",
+  "license": "internal",
+  "documents": [],
+  "rubric": {
+    "scale": [0, 1, 2],
+    "dimensions": ["groundedness", "answer_relevance", "evidence_use", "abstention"]
+  },
+  "notes": "Document sha256 hashes are filled when the local corpus/ is populated; PDFs are not committed to git. Gold anchors bind to document file names and PDF pages, never to chunk IDs."
+}

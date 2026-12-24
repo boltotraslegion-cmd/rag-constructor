@@ -22,6 +22,11 @@ from rag_constructor.assembly.pipeline_run import run_pipeline
 from rag_constructor.assembly.runs import BuildDirError, load_build
 from rag_constructor.compiler import compile_system_spec
 from rag_constructor.diagnostics import Diagnostic, Severity
+from rag_constructor.evaluation.datasets import DatasetError
+from rag_constructor.evaluation.release import ReleaseError, release_gate
+from rag_constructor.evaluation.runner import EvaluationError, run_evaluation
+from rag_constructor.evaluation.suites import SuiteError
+from rag_constructor.evaluation.verification import VerificationError, verify_build
 from rag_constructor.execution.errors import ExecutionFailure
 from rag_constructor.specification import SpecLoadError, load_system_spec
 
@@ -159,13 +164,98 @@ def _cmd_inspect(build_dir: str) -> int:
     return EXIT_OK
 
 
-def _cmd_eval_not_available(command: str) -> int:
-    print(
-        f"[error] EVAL_NOT_AVAILABLE: 'rag {command}' needs the evaluation "
-        "engine, which ships with P0.8 (datasets, suites, verification and "
-        "release gates). The command surface is reserved; no silent fallback."
-    )
-    return EXIT_USAGE
+def _cmd_eval_run(
+    build_dir: str,
+    dataset: str | None,
+    suite: str,
+    overrides: Mapping[str, Any] | None,
+) -> int:
+    try:
+        outcome = run_evaluation(
+            build_dir, suite, dataset_path=dataset, overrides=overrides
+        )
+    except BuildDirError as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    except SuiteError as error:
+        print(f"[error] {error.code}: {error.message}")
+        for suggestion in error.suggestions:
+            print(f"  suggestion: {suggestion}")
+        return EXIT_USAGE
+    except (DatasetError, EvaluationError) as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    except ExecutionFailure as error:
+        _print_failure(error)
+        return EXIT_FAILED
+    report = outcome.report
+    for name, entry in report.metrics.items():
+        if isinstance(entry, dict) and "value" in entry:
+            passed = "" if "passed" not in entry else (
+                " (passed)" if entry["passed"] else " (FAILED)"
+            )
+            print(f"{name}: {entry['value']}{passed}")
+    print(f"report: {outcome.report_path}")
+    if not report.passed:
+        print("evaluation: FAILED thresholds")
+        return EXIT_FAILED
+    print("evaluation: passed")
+    return EXIT_OK
+
+
+def _cmd_verify(
+    build_dir: str,
+    suite: str,
+    dataset: str | None,
+    overrides: Mapping[str, Any] | None,
+) -> int:
+    try:
+        outcome = verify_build(
+            build_dir, suite, dataset_path=dataset, overrides=overrides
+        )
+    except BuildDirError as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    except SuiteError as error:
+        print(f"[error] {error.code}: {error.message}")
+        for suggestion in error.suggestions:
+            print(f"  suggestion: {suggestion}")
+        return EXIT_USAGE
+    except (DatasetError, EvaluationError) as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    except VerificationError as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_FAILED
+    except ExecutionFailure as error:
+        _print_failure(error)
+        return EXIT_FAILED
+    report = outcome.report
+    print(f"verified: {report.suite} over build {report.build_hash}")
+    for code in report.closed_diagnostics:
+        print(f"closed: {code}")
+    print(f"report: {outcome.report_path}")
+    return EXIT_OK
+
+
+def _cmd_release(build_dir: str, evidence: str) -> int:
+    try:
+        outcome = release_gate(build_dir, evidence)
+    except BuildDirError as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    except ReleaseError as error:
+        print(f"[error] {error.code}: {error.message}")
+        return EXIT_USAGE
+    manifest = outcome.manifest
+    for failure in manifest.failures:
+        print(f"  failure: {failure}")
+    print(f"manifest: {outcome.manifest_path}")
+    if not manifest.gate_passed:
+        print("release: blocked")
+        return EXIT_FAILED
+    print("release: passed")
+    return EXIT_OK
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -210,7 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     inspect.add_argument("build_dir", metavar="BUILD_DIR")
     evaluate = subparsers.add_parser(
-        "eval", help="Evaluation commands (engine ships with P0.8)."
+        "eval", help="Evaluation commands (P0.8)."
     )
     eval_sub = evaluate.add_subparsers(dest="eval_command", required=True)
     eval_run = eval_sub.add_parser("run", help="Run an evaluation suite (P0.8).")
@@ -218,12 +308,18 @@ def build_parser() -> argparse.ArgumentParser:
     eval_run.add_argument("--dataset", required=True, metavar="DATASET")
     eval_run.add_argument("--suite", required=True, metavar="SUITE")
     verify = subparsers.add_parser(
-        "verify", help="Verify a build against a suite (engine ships with P0.8)."
+        "verify", help="Verify a build against a suite (P0.8)."
     )
     verify.add_argument("build_dir", metavar="BUILD_DIR")
     verify.add_argument("--suite", required=True, metavar="SUITE")
+    verify.add_argument(
+        "--dataset",
+        default=None,
+        metavar="DATASET",
+        help="Dataset directory for dataset-bound suites.",
+    )
     release = subparsers.add_parser(
-        "release", help="Release gate over evidence sets (engine ships with P0.8)."
+        "release", help="Release gate over evidence sets (P0.8)."
     )
     release.add_argument("build_dir", metavar="BUILD_DIR")
     release.add_argument("--evidence", required=True, metavar="EVIDENCE_SET")
@@ -248,11 +344,12 @@ def main(
         return _cmd_pipeline("query", args.build_dir, args.question, overrides)
     if args.command == "inspect":
         return _cmd_inspect(args.build_dir)
-    if args.command in {"eval", "verify", "release"}:
-        command = (
-            f"eval {args.eval_command}" if args.command == "eval" else args.command
-        )
-        return _cmd_eval_not_available(command)
+    if args.command == "eval" and args.eval_command == "run":
+        return _cmd_eval_run(args.build_dir, args.dataset, args.suite, overrides)
+    if args.command == "verify":
+        return _cmd_verify(args.build_dir, args.suite, args.dataset, overrides)
+    if args.command == "release":
+        return _cmd_release(args.build_dir, args.evidence)
     raise AssertionError(f"Unhandled command: {args.command}")
 
 
